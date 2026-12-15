@@ -1,57 +1,57 @@
 # Women in Tech (WIT)
 
-A secure Form 34A verification and parallel tally platform with role-based workflow, electoral location assignment, dynamic candidate results, administrative controls, audit logging, and production database schemas.
+Independent citizen Form 34A verification and parallel tally platform.
 
-## Important notice
+**Legal notice**
 
-WIT is an independent verification platform. It is not affiliated with, endorsed by, or part of the Independent Electoral and Boundaries Commission (IEBC) of Kenya. It does not declare official election results.
+Women in Tech (WIT) is not affiliated with, endorsed by, or part of the Independent Electoral and Boundaries Commission (IEBC) of Kenya. It does not declare election results and has no official status. Official results are determined solely by the IEBC under the Constitution and electoral laws of Kenya.
 
-## Main features
+## Workflow
 
-- Public user registration and login.
-- User roles and workflow: **Intake user → Review user → Approval user**.
-- Registration assigns each user to a County, Constituency, and Polling Station.
-- The user's assigned polling station is automatically used when submitting Form 34A data.
-- Users cannot change their assigned station during submission.
-- Dynamic candidate entry: users enter candidate names exactly as shown on the Form 34A.
-- Multiple candidate rows can be added.
-- Form 34A / Form 34 image/document upload and device-camera capture.
-- Submission status and workflow tracking.
-- Candidate progress and aggregate reporting.
-- Separate administrator login and administration console.
-- Admin management of users, roles, submissions, locations, reports, audit records, and security logs.
-- County → Constituency → Polling Station dependent location data.
-- Light/dark theme support.
-- SHA-256 file hashing and hash-linked audit records.
-- Rate limiting, Helmet security headers, secure sessions, password hashing, upload validation, and path traversal protection.
-- MySQL and PostgreSQL production schemas are included in `production-database/`.
+The system uses separate operational accounts for:
 
-## Project structure
+**Intake → Review → Approval**
 
-```
-.
-├── server.js
-├── database.js
-├── adminAuth.js
-├── audit.js
-├── ocr.js
-├── middleware/
-├── data/
-│   ├── electoral_locations.json
-│   ├── location_overrides.json
-│   └── store.json
-├── public/
-│   ├── index.html
-│   ├── admin.html
-│   ├── css/
-│   ├── js/
-│   └── uploads/
-├── production-database/
-│   ├── mysql/
-│   └── postgresql/
-├── package.json
-└── README.md
-```
+- **Intake user:** registers with County, Constituency and Polling Station, uploads the Form 34A, enters candidate names and vote totals, and tracks/downloads their own submission.
+- **Review user:** receives only submissions waiting for Review, downloads the original Form 34A, verifies the entered information, and sends the submission to Approval.
+- **Approval user:** receives only submissions waiting for Approval, downloads the Form 34A, then approves or rejects the verified submission.
+- **Administrator:** creates and manages Intake, Review and Approval users, manages locations, reports, printing, audit records and security logs.
+
+Every role is enforced server-side. Intake accounts cannot access Review/Approval queues, Review cannot approve directly, and Approval cannot act on records that have not reached the Approval stage.
+
+## Form 34A
+
+- Form 34A evidence upload supports image/document attachments.
+- Device-camera capture is supported for Form 34A evidence (HTTPS required in production).
+- Form 34A files can be downloaded by authorized workflow users and administrators.
+- Intake users can download their own submitted forms.
+- The public results workspace can expose submitted form download links according to the configured publication policy.
+- Candidate names are entered dynamically exactly as shown on the Form 34A; candidates are not hard-coded.
+
+## Registration and station assignment
+
+Public registration creates an Intake account and locks the user to the selected:
+
+1. County
+2. Constituency
+3. Polling Station
+
+The Form 34A submission page automatically uses that registered station. The user cannot change the station at submission time, and the server validates the assignment.
+
+## Security
+
+- bcrypt password hashing
+- secure HttpOnly/SameSite session cookies
+- session regeneration on login
+- Helmet security headers
+- request rate limiting
+- input sanitisation and length limits
+- upload type and size restrictions
+- path traversal protection
+- SHA-256 file hashing
+- security event logging
+- hash-linked audit trail
+- role-based access control
 
 ## Requirements
 
@@ -67,112 +67,32 @@ npm start
 
 Then open `http://localhost:3000`.
 
-The development MVP uses JSON storage in `data/store.json`. Do not commit real user data, passwords, uploaded forms, or production secrets.
-
-## User registration
-
-A normal user registers through the public registration page and selects:
-
-1. County
-2. Constituency
-3. Polling Station
-
-After login, the assigned polling station is automatically associated with the user's Form 34A submission. The submission interface should not allow the user to select another station.
-
-## Form 34A submission
-
-An Intake user:
-
-1. Logs in.
-2. Opens the submission dashboard.
-3. Sees the polling station assigned during registration.
-4. Enters candidate names exactly as shown on the Form 34A.
-5. Enters the corresponding vote totals.
-6. Adds additional candidate rows where necessary.
-7. Enters rejected votes where applicable.
-8. Uploads the Form 34A evidence.
-9. Submits the record.
-
-The workflow is:
-
-**Intake user → Review user → Approval user**
-
-- Intake users submit the station record.
-- Review users inspect the submitted Form 34A and send verified records to the Approval queue.
-- Approval users make the final approve/reject decision.
-
-## Candidate data
-
-Candidate names are not hard-coded into the submission interface. The user supplies the names shown on the submitted Form 34A.
-
-Candidate progress is derived from submitted records rather than fixed candidate names.
-
-## Administration
-
-The administrator console provides management for:
-
-- Users and roles
-- Submissions
-- Electoral locations
-- Candidate progress
-- Reports and printing
-- Audit chain
-- Security logs
-
-The public registration page does not expose an administrator link.
+The local MVP uses JSON storage in `data/store.json`. Uploaded Form 34A files are stored under `public/uploads/`.
 
 ## Electoral location data
 
-The project includes the supplied electoral location dataset in `data/electoral_locations.json`.
+The project uses the supplied polling-station dataset for dependent registration selectors:
 
-The current dataset contains 290 constituency codes (001–290) and 45,894 polling-station records for those constituencies. DIASPORA (291) and PRISONS (292) are excluded from the normal 290-constituency registration selector.
+County → Constituency → Polling Station
 
-Administrator-added locations are stored in `data/location_overrides.json`.
+The current supplied dataset contains 290 constituency codes (001–290) and 45,894 polling-station records for those constituencies. DIASPORA (291) and PRISONS (292) are excluded from the normal 290-constituency selector.
+
+The large dataset is also packaged as `data/electoral_locations.json.gz`; `server.js` automatically uses the uncompressed JSON when present and falls back to the compressed copy.
 
 ## Production database
 
-Production preparation files are included for:
+Production database preparation files are included for:
 
-- MySQL: `production-database/mysql/`
-- PostgreSQL: `production-database/postgresql/`
+- MySQL
+- PostgreSQL
 
-For multi-user production deployment, use PostgreSQL or MySQL rather than the JSON MVP store.
+They cover users, roles, submissions, locations, candidates, workflow history, audit/security records, reporting and indexes.
 
-## Security
+For a multi-user production deployment, use a real database rather than the JSON MVP store.
 
-The application includes:
+## Important production notes
 
-- bcrypt password hashing
-- secure session cookies
-- session regeneration during login
-- Helmet security headers
-- rate limiting
-- input validation and sanitisation
-- upload type and size restrictions
-- path traversal protection
-- SHA-256 uploaded-file hashes
-- hash-linked audit records
-- security event logging
-- role-based access control
-
-## Production deployment
-
-Before public deployment:
-
-1. Use PostgreSQL or MySQL.
-2. Set a strong random session secret.
-3. Use HTTPS.
-4. Put Node.js behind Nginx, Caddy, or another hardened reverse proxy.
-5. Use persistent protected storage for uploaded Form 34A files.
-6. Configure database backups.
-7. Configure monitoring and logging.
-8. Change all initial/default credentials.
-9. Do not commit `.env`, passwords, production data, or uploaded forms.
-10. Perform legal and operational review before real election-related use.
-
-## Source archive
-
-A complete source archive is available from the ChatGPT conversation. The GitHub connector used here can commit UTF-8 text files, but it does not expose a local-directory/binary ZIP upload operation. The large electoral dataset and local runtime files therefore remain in the source archive rather than being falsely represented as already uploaded.
+Use HTTPS, a strong random session secret, protected persistent storage for uploaded Form 34A files, database backups, monitoring and proper legal/operational review before any real election-related use.
 
 ## Licence
 
