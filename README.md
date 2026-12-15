@@ -9,13 +9,13 @@ WIT is an independent verification platform. It is not affiliated with, endorsed
 ## Main features
 
 - Public user registration and login.
-- User roles and workflow: **Intake → Review → Approval**.
+- User roles and workflow: **Intake user → Review user → Approval user**.
 - Registration assigns each user to a County, Constituency, and Polling Station.
 - The user's assigned polling station is automatically used when submitting Form 34A data.
 - Users cannot change their assigned station during submission.
 - Dynamic candidate entry: users enter candidate names exactly as shown on the Form 34A.
 - Multiple candidate rows can be added.
-- Form 34A image/document upload.
+- Form 34A / Form 34 image/document upload and device-camera capture.
 - Submission status and workflow tracking.
 - Candidate progress and aggregate reporting.
 - Separate administrator login and administration console.
@@ -95,7 +95,11 @@ An Intake user:
 
 The workflow is:
 
-**Intake → Review → Approval**
+**Intake user → Review user → Approval user**
+
+- Intake users submit the station record.
+- Review users inspect the submitted Form 34A and send verified records to the Approval queue.
+- Approval users make the final approve/reject decision.
 
 ## Candidate data
 
