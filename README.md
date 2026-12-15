@@ -13,7 +13,7 @@ WIT is an independent verification platform. It is not affiliated with, endorsed
 - Registration assigns each user to a County, Constituency, and Polling Station.
 - The user's assigned polling station is automatically used when submitting Form 34A data.
 - Users cannot change their assigned station during submission.
-- Dynamic candidate entry: users enter the candidate names exactly as shown on the Form 34A.
+- Dynamic candidate entry: users enter candidate names exactly as shown on the Form 34A.
 - Multiple candidate rows can be added.
 - Form 34A image/document upload.
 - Submission status and workflow tracking.
@@ -65,25 +65,19 @@ npm install
 npm start
 ```
 
-Then open:
+Then open `http://localhost:3000`.
 
-`http://localhost:3000`
-
-For development, the current MVP uses JSON storage in `data/store.json`. Do not commit real user data, passwords, uploaded forms, or production secrets.
+The development MVP uses JSON storage in `data/store.json`. Do not commit real user data, passwords, uploaded forms, or production secrets.
 
 ## User registration
 
-A normal user registers through the public registration page.
-
-The registration captures the user's account information and electoral assignment:
+A normal user registers through the public registration page and selects:
 
 1. County
 2. Constituency
 3. Polling Station
 
-After login, the assigned station is automatically associated with the user's Form 34A submission.
-
-The user should not be able to submit results for a different polling station.
+After login, the assigned polling station is automatically associated with the user's Form 34A submission. The submission interface should not allow the user to select another station.
 
 ## Form 34A submission
 
@@ -99,7 +93,7 @@ An Intake user:
 8. Uploads the Form 34A evidence.
 9. Submits the record.
 
-The workflow then moves through:
+The workflow is:
 
 **Intake → Review → Approval**
 
@@ -107,11 +101,11 @@ The workflow then moves through:
 
 Candidate names are not hard-coded into the submission interface. The user supplies the names shown on the submitted Form 34A.
 
-Candidate progress is derived from submitted records rather than from fixed candidate names.
+Candidate progress is derived from submitted records rather than fixed candidate names.
 
 ## Administration
 
-The administrator console provides operational management for:
+The administrator console provides management for:
 
 - Users and roles
 - Submissions
@@ -125,26 +119,20 @@ The public registration page does not expose an administrator link.
 
 ## Electoral location data
 
-The project includes the supplied electoral location dataset in:
-
-`data/electoral_locations.json`
+The project includes the supplied electoral location dataset in `data/electoral_locations.json`.
 
 The current dataset contains 290 constituency codes (001–290) and 45,894 polling-station records for those constituencies. DIASPORA (291) and PRISONS (292) are excluded from the normal 290-constituency registration selector.
 
-Administrator-added locations are stored in:
-
-`data/location_overrides.json`
+Administrator-added locations are stored in `data/location_overrides.json`.
 
 ## Production database
 
-The project includes production database preparation files for both database engines:
+Production preparation files are included for:
 
-- `production-database/mysql/`
-- `production-database/postgresql/`
+- MySQL: `production-database/mysql/`
+- PostgreSQL: `production-database/postgresql/`
 
-These contain schema, indexes, seed/admin guidance, and setup documentation.
-
-For a multi-user production deployment, use PostgreSQL or MySQL rather than the JSON MVP store.
+For multi-user production deployment, use PostgreSQL or MySQL rather than the JSON MVP store.
 
 ## Security
 
@@ -178,13 +166,9 @@ Before public deployment:
 9. Do not commit `.env`, passwords, production data, or uploaded forms.
 10. Perform legal and operational review before real election-related use.
 
-## Included archive
+## Source archive
 
-The repository also contains the source-only project archive:
-
-`WIT-registration-system-production-v2-source.zip`
-
-The archive excludes `node_modules`, local JSON runtime data, uploaded files, logs, and environment secrets. Run `npm install` after extracting it.
+A complete source archive is available from the ChatGPT conversation. The GitHub connector used here can commit UTF-8 text files, but it does not expose a local-directory/binary ZIP upload operation. The large electoral dataset and local runtime files therefore remain in the source archive rather than being falsely represented as already uploaded.
 
 ## Licence
 
